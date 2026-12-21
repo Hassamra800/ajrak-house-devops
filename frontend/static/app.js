@@ -183,8 +183,9 @@ $("#checkout").addEventListener("submit", async (e) => {
     try { localStorage.setItem("ajrak-email", body.email); } catch {}
     bag.write({});
     $("#placed").hidden = false;
+    const units = body.items.reduce((n, i) => n + i.quantity, 0);
     $("#placed-title").textContent = `Order ${body.id} placed`;
-    $("#placed-text").textContent = `${money(body.total)} for ${body.items.length} piece${body.items.length === 1 ? "" : "s"}. ` +
+    $("#placed-text").textContent = `${money(body.total)} for ${units} piece${units === 1 ? "" : "s"}. ` +
       `We'll email ${body.email} when it leaves the workshop.`;
     e.target.reset();
     await loadCatalog();

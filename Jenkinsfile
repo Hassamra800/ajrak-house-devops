@@ -12,7 +12,7 @@ pipeline {
     timeout(time: 3, unit: 'HOURS')
   }
   parameters {
-    string(name: 'CLEANUP_DELAY_MINUTES', defaultValue: '45',
+    string(name: 'CLEANUP_DELAY_MINUTES', defaultValue: '20',
            description: 'How long the app and monitoring stay up for checking before the Cleanup stage removes them')
   }
   environment {
@@ -26,7 +26,11 @@ pipeline {
     stage('Code Fetch') {
       steps {
         cleanWs()   // no reports or screenshots left over from an earlier build
-        checkout scm
+        script {
+          def scm = checkout scm       // with skipDefaultCheckout the git variables come from here
+          env.GIT_BRANCH = scm.GIT_BRANCH
+          env.GIT_COMMIT = scm.GIT_COMMIT
+        }
         sh '''
           echo "Repository : $(git config --get remote.origin.url)"
           echo "Branch     : ${GIT_BRANCH}"
