@@ -66,7 +66,7 @@ def test_failed_item_releases_earlier_reservations(client, catalog):
     assert r.get_json()["product_id"] == 2
     assert catalog.stock == {1: 5, 2: 1}
     assert ("release", 1, 2) in catalog.calls
-    assert client.get("/orders").get_json() == []
+    assert client.get("/orders?email=hassam@example.com").get_json() == []
 
 
 def test_unknown_product_is_a_bad_request(client):
@@ -78,6 +78,9 @@ def test_unknown_product_is_a_bad_request(client):
     {"customer": "A", "email": "not-an-email", "items": [{"product_id": 1, "quantity": 1}]},
     {"customer": "A", "email": "a@b.c", "items": []},
     {"customer": "A", "email": "a@b.c"},
+    {"customer": "A", "email": "a@b.c", "items": [{"product_id": "1/../../x", "quantity": 1}]},
+    {"customer": "A", "email": "a@b.c", "items": [{"product_id": 1, "quantity": True}]},
+    {"customer": "A", "email": "a@b.c", "items": ["oops"]},
 ])
 def test_validation(client, payload):
     assert client.post("/orders", json=payload).status_code == 400
@@ -89,8 +92,26 @@ def test_list_filters_by_email_newest_first(client):
     order(client, [{"product_id": 1, "quantity": 1}], "one@example.com")
     mine = client.get("/orders?email=ONE@example.com").get_json()
     assert [o["id"] for o in mine] == [3, 1]
-    assert len(client.get("/orders").get_json()) == 3
+    assert client.get("/orders").status_code == 400
 
 
 def test_health(client):
     assert client.get("/healthz").get_json()["service"] == "orders"
+
+
+def test_bad_line_reserves_nothing(client, catalog):
+    order(client, [{"product_id": 1, "quantity": 1}, {"product_id": "2/release", "quantity": 1}])
+    assert catalog.calls == []
+
+
+def test_stock_released_when_database_write_fails(client, catalog, monkeypatch):
+    from app import db
+    def boom():
+        raise RuntimeError("db down")
+    monkeypatch.setattr(db.session, "commit", boom)
+    try:
+        order(client, [{"product_id": 1, "quantity": 2}])
+    except RuntimeError:
+        pass
+    assert catalog.stock[1] == 5
+    assert ("release", 1, 2) in catalog.calls

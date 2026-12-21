@@ -35,6 +35,10 @@ class OrderItem(db.Model):
     quantity = db.Column(db.Integer, nullable=False)
 
 
+def positive_int(v):
+    return isinstance(v, int) and not isinstance(v, bool) and v > 0
+
+
 def create_app(db_url=None, catalog_url=None, http=requests):
     app = Flask(__name__)
     app.config["SQLALCHEMY_DATABASE_URI"] = db_url or os.getenv("DATABASE_URL", "sqlite:///orders.db")
@@ -52,10 +56,12 @@ def create_app(db_url=None, catalog_url=None, http=requests):
 
     @app.get("/orders")
     def list_orders():
-        email = request.args.get("email")
-        q = Order.query.order_by(Order.id.desc())
-        if email:
-            q = q.filter_by(email=email.strip().lower())
+        # Orders are only listed for one email address, never all at once.
+        # ponytail: email is the only "key"; add login or a magic link before real customers use it.
+        email = (request.args.get("email") or "").strip().lower()
+        if "@" not in email:
+            abort(400, "email is required")
+        q = Order.query.filter_by(email=email).order_by(Order.id.desc())
         return jsonify([o.to_dict() for o in q.limit(50)])
 
     @app.post("/orders")
@@ -67,24 +73,38 @@ def create_app(db_url=None, catalog_url=None, http=requests):
             abort(400, "customer and a valid email are required")
         if not isinstance(items, list) or not items:
             abort(400, "items must be a non-empty list")
+        # Validate every line before touching stock; ids go into a URL, so they must be plain ints.
+        pairs = [(it.get("product_id"), it.get("quantity")) for it in items if isinstance(it, dict)]
+        if len(pairs) != len(items) or not all(positive_int(p) and positive_int(q) for p, q in pairs):
+            abort(400, "each item needs a positive integer product_id and quantity")
 
         reserved, lines = [], []
-        for it in items:
-            pid, qty = it.get("product_id"), it.get("quantity")
-            r = http.post(f"{catalog}/products/{pid}/reserve", json={"quantity": qty}, timeout=5)
-            if r.status_code != 200:
-                # Give back what this order already took, so a failed order leaves stock unchanged.
-                for p, q in reserved:
-                    http.post(f"{catalog}/products/{p}/release", json={"quantity": q}, timeout=5)
-                msg = "Not enough stock" if r.status_code == 409 else "Product unavailable"
-                return {"error": msg, "product_id": pid}, 409 if r.status_code == 409 else 400
-            reserved.append((pid, qty))
-            p = r.json()
-            lines.append(OrderItem(product_id=pid, name=p["name"], price=p["price"], quantity=qty))
+        try:
+            for pid, qty in pairs:
+                r = http.post(f"{catalog}/products/{pid}/reserve", json={"quantity": qty}, timeout=5)
+                if r.status_code != 200:
+                    release(reserved)
+                    msg = "Not enough stock" if r.status_code == 409 else "Product unavailable"
+                    return {"error": msg, "product_id": pid}, 409 if r.status_code == 409 else 400
+                reserved.append((pid, qty))
+                p = r.json()
+                lines.append(OrderItem(product_id=pid, name=p["name"], price=p["price"], quantity=qty))
 
-        order = Order(customer=customer, email=email, items=lines, total=sum(l.price * l.quantity for l in lines))
-        db.session.add(order)
-        db.session.commit()
+            order = Order(customer=customer, email=email, items=lines, total=sum(l.price * l.quantity for l in lines))
+            db.session.add(order)
+            db.session.commit()
+        except Exception:
+            # Any failure after reserving (catalog timeout, DB error) gives the stock back.
+            db.session.rollback()
+            release(reserved)
+            raise
         return order.to_dict(), 201
+
+    def release(reserved):
+        for p, q in reserved:
+            try:
+                http.post(f"{catalog}/products/{p}/release", json={"quantity": q}, timeout=5)
+            except requests.RequestException:
+                app.logger.error("could not release %s x product %s", q, p)
 
     return app
