@@ -1,0 +1,170 @@
+/* Ajrak House: the palette is the dye palette of ajrak cloth. */
+:root {
+  --indigo: #1F2A5C;
+  --madder: #9E2B1E;
+  --black: #000000;
+  --white: #FFFFFF;
+  --wash: #E9ECF5;      /* indigo after many washes: panels and quiet surfaces */
+  --ink-soft: #4A5274;  /* secondary text, still indigo-based */
+  --line: #C9CEE0;
+  --ok: #1E6B3A;
+
+  --display: "Rozha One", "Times New Roman", serif;
+  --body: "Mukta", system-ui, sans-serif;
+
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.3125rem;
+  --step-2: 1.75rem;
+  --step-3: 2.5rem;
+  --step-4: clamp(2.5rem, 5.5vw, 4.25rem);
+
+  --gutter: clamp(16px, 4vw, 48px);
+  --measure: 34rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+body {
+  margin: 0;
+  background: var(--white);
+  color: var(--indigo);
+  font: 400 var(--step-0)/1.55 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.08; margin: 0; }
+p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--madder); outline-offset: 3px; }
+
+.skip { position: absolute; left: -999px; top: 8px; background: var(--indigo); color: var(--white); padding: 8px 12px; }
+.skip:focus { left: 8px; z-index: 10; }
+
+/* Header */
+.top {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 18px var(--gutter);
+  border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 5; background: var(--white);
+}
+.wordmark { font-family: var(--display); font-size: var(--step-2); text-decoration: none; color: var(--indigo); }
+nav { display: flex; align-items: center; gap: clamp(12px, 3vw, 32px); }
+nav a { text-decoration: none; font-weight: 500; padding: 4px 0; border-bottom: 2px solid transparent; }
+nav a[aria-current="page"] { border-color: var(--madder); }
+.bag-button {
+  font: 500 var(--step-0)/1 var(--body); color: var(--white); background: var(--indigo);
+  border: 0; border-radius: 999px; padding: 10px 14px 10px 18px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 10px;
+}
+.count {
+  min-width: 1.6em; height: 1.6em; border-radius: 999px; background: var(--white); color: var(--indigo);
+  display: inline-grid; place-items: center; font-size: var(--step--1); font-weight: 700;
+}
+.count.bump { animation: bump .35s ease-out; }
+@keyframes bump { 40% { transform: scale(1.35); background: var(--madder); color: var(--white); } }
+
+/* Hero: the cloth is the memorable thing; everything else stays quiet. */
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(24px, 5vw, 72px);
+  align-items: center; padding: clamp(32px, 6vw, 80px) var(--gutter);
+}
+.hero h1 { font-size: var(--step-4); max-width: 12ch; }
+.hero-text p { margin-top: 20px; max-width: var(--measure); color: var(--ink-soft); font-size: var(--step-1); line-height: 1.5; }
+.hero-text .button { margin-top: 28px; }
+.hero-cloth { aspect-ratio: 5 / 4; width: 100%; border-radius: 4px; overflow: hidden; background: var(--indigo); }
+.hero-cloth svg { display: block; width: 100%; height: 100%; }
+
+/* Buttons */
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font: 500 var(--step-0)/1 var(--body); text-decoration: none; cursor: pointer;
+  padding: 14px 22px; border-radius: 4px; border: 1.5px solid var(--indigo);
+  background: var(--white); color: var(--indigo);
+}
+.button.primary { background: var(--madder); border-color: var(--madder); color: var(--white); }
+.button.primary:hover { background: #87231A; border-color: #87231A; }
+.button:not(.primary):hover { background: var(--wash); }
+.button:disabled { opacity: .55; cursor: not-allowed; }
+.button.wide { width: 100%; }
+
+/* Catalog */
+.section-title { font-size: var(--step-3); padding: 0 var(--gutter); scroll-margin-top: 24px; }
+.status { padding: 12px var(--gutter) 0; color: var(--ink-soft); }
+.status:empty { display: none; }
+.grid {
+  list-style: none; margin: 0; padding: 28px var(--gutter) 72px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 40px 28px;
+}
+.piece { display: flex; flex-direction: column; }
+.swatch { aspect-ratio: 4 / 5; border-radius: 4px; overflow: hidden; }
+.swatch svg { display: block; width: 100%; height: 100%; }
+.piece h3 { font-size: var(--step-1); margin-top: 16px; }
+.piece .desc { color: var(--ink-soft); margin-top: 6px; font-size: var(--step--1); flex: 1; }
+.piece .meta { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; }
+.price { font-weight: 700; font-size: var(--step-1); }
+.stock { font-size: var(--step--1); color: var(--ink-soft); }
+.stock.low { color: var(--madder); font-weight: 500; }
+.piece .button { margin-top: 14px; }
+
+/* Orders */
+.lookup { padding: 24px var(--gutter) 0; max-width: calc(var(--measure) + 2 * var(--gutter)); }
+.lookup label, .checkout label { display: block; font-weight: 500; margin-bottom: 6px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row input { flex: 1 1 220px; }
+input {
+  font: inherit; color: var(--indigo); padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 4px; width: 100%;
+  background: var(--white);
+}
+input:focus-visible { border-color: var(--indigo); outline-offset: 0; }
+.orders { list-style: none; padding: 24px var(--gutter) 72px; margin: 0; display: grid; gap: 16px; max-width: 760px; }
+.order { border: 1px solid var(--line); border-left: 6px solid var(--indigo); padding: 18px 20px; border-radius: 4px; }
+.order-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.order-head h3 { font-size: var(--step-1); }
+.order ul { margin: 10px 0 0; padding-left: 1.1em; color: var(--ink-soft); }
+.order .when { color: var(--ink-soft); font-size: var(--step--1); }
+
+/* Bag drawer */
+.bag {
+  margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(440px, 100vw); max-width: 100vw;
+  border: 0; padding: 0; color: var(--indigo); background: var(--white);
+}
+.bag::backdrop { background: rgb(31 42 92 / .45); }
+.bag[open] { animation: slide-in .28s cubic-bezier(.2, .8, .2, 1); }
+@keyframes slide-in { from { transform: translateX(100%); } }
+.bag-inner { display: flex; flex-direction: column; min-height: 100%; padding: 24px; gap: 18px; }
+.bag-head { display: flex; justify-content: space-between; align-items: center; }
+.bag-head h2 { font-size: var(--step-2); }
+.close { font: 500 var(--step--1) var(--body); background: none; border: 1.5px solid var(--line); border-radius: 4px; padding: 8px 12px; color: var(--indigo); cursor: pointer; }
+.bag-lines { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+.line { display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: center; }
+.line .mini { width: 56px; height: 56px; border-radius: 3px; overflow: hidden; }
+.line .mini svg { width: 100%; height: 100%; display: block; }
+.line .name { font-weight: 500; line-height: 1.3; }
+.line .sub { font-size: var(--step--1); color: var(--ink-soft); }
+.qty { display: inline-flex; align-items: center; border: 1.5px solid var(--line); border-radius: 4px; }
+.qty button { width: 34px; height: 34px; border: 0; background: none; font: 700 1.1rem var(--body); color: var(--indigo); cursor: pointer; }
+.qty span { min-width: 1.6em; text-align: center; font-weight: 500; }
+.bag-empty { color: var(--ink-soft); }
+.checkout { margin-top: auto; border-top: 1px solid var(--line); padding-top: 18px; display: grid; gap: 6px; }
+.checkout input { margin-bottom: 10px; }
+.total { display: flex; justify-content: space-between; font-size: var(--step-1); margin-bottom: 8px; }
+.form-error { color: var(--madder); min-height: 1.4em; font-weight: 500; }
+.placed { margin-top: auto; background: var(--wash); padding: 20px; border-radius: 4px; display: grid; gap: 10px; justify-items: start; }
+.placed h3 { font-size: var(--step-2); color: var(--ok); }
+
+/* Footer */
+.foot { border-top: 1px solid var(--line); padding: 24px var(--gutter) 32px; color: var(--ink-soft); font-size: var(--step--1); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-cloth { order: -1; aspect-ratio: 16 / 9; }
+  .wordmark { font-size: var(--step-1); white-space: nowrap; }
+  nav a { white-space: nowrap; }
+}
+@media (max-width: 480px) {
+  #nav-shop { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; }
+}

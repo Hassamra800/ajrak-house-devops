@@ -1,0 +1,68 @@
+# PostgreSQL with persistent storage. The password lives in the Secret "postgres-auth",
+# which the Jenkins pipeline creates once with a random value (it is never committed).
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: ajrak-postgres-pv
+  labels: {app: postgres, project: ajrak}
+spec:
+  capacity: {storage: 2Gi}
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ajrak-manual
+  hostPath: {path: /data/ajrak-postgres, type: DirectoryOrCreate}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+  namespace: ajrak
+  labels: {app: postgres}
+spec:
+  storageClassName: ajrak-manual
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 2Gi}}
+  selector: {matchLabels: {app: postgres, project: ajrak}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: ajrak
+  labels: {app: postgres}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}   # one writer at a time on a ReadWriteOnce volume
+  selector: {matchLabels: {app: postgres}}
+  template:
+    metadata: {labels: {app: postgres}}
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports: [{containerPort: 5432}]
+          env:
+            - {name: POSTGRES_USER, value: ajrak}
+            - {name: POSTGRES_DB, value: ajrak}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: postgres-auth, key: password}}
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          readinessProbe:
+            exec: {command: [pg_isready, -U, ajrak]}
+            periodSeconds: 5
+          volumeMounts: [{name: data, mountPath: /var/lib/postgresql/data}]
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: postgres-data}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: ajrak
+spec:
+  selector: {app: postgres}
+  ports: [{port: 5432, targetPort: 5432}]

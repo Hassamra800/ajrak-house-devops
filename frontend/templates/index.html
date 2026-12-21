@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ajrak House</title>
+  <meta name="description" content="Hand-block printed ajrak textiles from Matiari, Sindh.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Rozha+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the shop</a>
+  <header class="top">
+    <a class="wordmark" href="#shop">Ajrak House</a>
+    <nav aria-label="Main">
+      <a href="#shop" id="nav-shop" aria-current="page">Shop</a>
+      <a href="#orders" id="nav-orders">Your orders</a>
+      <button type="button" class="bag-button" id="open-bag" aria-haspopup="dialog">
+        Bag <span class="count" id="bag-count">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section id="view-shop" class="view">
+      <div class="hero">
+        <div class="hero-text">
+          <h1>Block-printed by hand in Matiari, Sindh</h1>
+          <p>Every piece is printed with carved sheesham blocks and dyed in indigo and madder.
+             Stock is whatever the workshop finished this month, so the counts are real.</p>
+          <a class="button primary" href="#catalog">See this month's pieces</a>
+        </div>
+        <div class="hero-cloth" id="hero-cloth" role="img" aria-label="An ajrak print in indigo, madder red, black and white"></div>
+      </div>
+
+      <h2 id="catalog" class="section-title">This month's pieces</h2>
+      <p class="status" id="catalog-status" role="status">Loading the catalog…</p>
+      <ul class="grid" id="grid"></ul>
+    </section>
+
+    <section id="view-orders" class="view" hidden>
+      <h2 class="section-title">Your orders</h2>
+      <form class="lookup" id="lookup">
+        <label for="lookup-email">Email you ordered with</label>
+        <div class="row">
+          <input id="lookup-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+          <button class="button primary" type="submit">Find orders</button>
+        </div>
+      </form>
+      <p class="status" id="orders-status" role="status"></p>
+      <ol class="orders" id="orders-list"></ol>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Ajrak House is a CSC418 DevOps project by Muhammad Hassam Raza (FA23-BSE-106).</p>
+    <p class="build">Version <span id="app-version">{{ version }}</span></p>
+  </footer>
+
+  <dialog class="bag" id="bag" aria-labelledby="bag-title">
+    <div class="bag-inner">
+      <header class="bag-head">
+        <h2 id="bag-title">Your bag</h2>
+        <button type="button" class="close" id="close-bag">Close</button>
+      </header>
+      <ul class="bag-lines" id="bag-lines"></ul>
+      <p class="bag-empty" id="bag-empty">Your bag is empty. Add a piece from the shop to start an order.</p>
+      <form class="checkout" id="checkout" hidden>
+        <p class="total">Total <strong id="bag-total">Rs 0</strong></p>
+        <label for="customer">Name</label>
+        <input id="customer" name="customer" required autocomplete="name">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" required autocomplete="email">
+        <p class="form-error" id="checkout-error" role="alert"></p>
+        <button class="button primary wide" type="submit" id="place-order">Place order</button>
+      </form>
+      <div class="placed" id="placed" hidden>
+        <h3 id="placed-title">Order placed</h3>
+        <p id="placed-text"></p>
+        <button type="button" class="button" id="see-orders">See your orders</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+*.db
+reports/
+functional-tests/screenshots/
+.venv/
+*.pem

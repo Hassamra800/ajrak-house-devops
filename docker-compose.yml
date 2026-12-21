@@ -1,0 +1,25 @@
+# Runs the freshly built images side by side for the Jenkins "Functional Test" stage (and for local use).
+name: ajrak
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: ajrak, POSTGRES_PASSWORD: ajrak-test-only, POSTGRES_DB: ajrak}
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U ajrak"], interval: 3s, retries: 20}
+  catalog-service:
+    image: ${REGISTRY:-local}/ajrak-catalog:${TAG:-dev}
+    environment: {DATABASE_URL: "postgresql+psycopg://ajrak:ajrak-test-only@postgres:5432/ajrak"}
+    depends_on: {postgres: {condition: service_healthy}}
+  orders-service:
+    image: ${REGISTRY:-local}/ajrak-orders:${TAG:-dev}
+    environment:
+      DATABASE_URL: "postgresql+psycopg://ajrak:ajrak-test-only@postgres:5432/ajrak"
+      CATALOG_URL: "http://catalog-service:5001"
+    depends_on: {catalog-service: {condition: service_healthy}}
+  frontend:
+    image: ${REGISTRY:-local}/ajrak-frontend:${TAG:-dev}
+    environment: {APP_VERSION: "${TAG:-dev}"}
+    ports: ["${FRONTEND_PORT:-8000}:8000"]
+    depends_on: {orders-service: {condition: service_healthy}}
+  selenium:
+    image: selenium/standalone-chrome:4.27.0
+    shm_size: 2gb
