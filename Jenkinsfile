@@ -11,7 +11,7 @@ pipeline {
     timeout(time: 3, unit: 'HOURS')
   }
   parameters {
-    string(name: 'CLEANUP_DELAY_MINUTES', defaultValue: '10',
+    string(name: 'CLEANUP_DELAY_MINUTES', defaultValue: '45',
            description: 'How long the app and monitoring stay up for checking before the Cleanup stage removes them')
   }
   environment {
