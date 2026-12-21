@@ -37,7 +37,7 @@ spec:
         - name: kube-state-metrics
           image: registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.13.0
           # Only collect what the dashboard uses; it never reads Secrets or ConfigMaps.
-          args: [--resources=pods,deployments,replicasets,horizontalpodautoscalers,nodes,namespaces,services,endpoints,persistentvolumes,persistentvolumeclaims]
+          args: ["--resources=pods,deployments,replicasets,horizontalpodautoscalers,nodes,namespaces,services,endpoints,persistentvolumes,persistentvolumeclaims"]
           ports: [{containerPort: 8080, name: http}]
           resources:
             requests: {cpu: 20m, memory: 64Mi}

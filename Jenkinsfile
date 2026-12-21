@@ -108,8 +108,9 @@ pipeline {
         sh '''
           kubectl apply -f k8s/namespace.yaml
           # Secrets are generated once on the cluster and never stored in git.
+          # The value is piped, never put on a command line, so it does not show up in the build log.
           kubectl -n ajrak get secret postgres-auth >/dev/null 2>&1 || \
-            kubectl -n ajrak create secret generic postgres-auth --from-literal=password="$(openssl rand -hex 16)"
+            openssl rand -hex 16 | tr -d '\n' | kubectl -n ajrak create secret generic postgres-auth --from-file=password=/dev/stdin
           mkdir -p rendered
           for f in postgres services hpa; do
             sed -e "s#__REGISTRY__#${REGISTRY}#g" -e "s#__TAG__#${TAG}#g" k8s/$f.yaml > rendered/$f.yaml
@@ -138,7 +139,7 @@ pipeline {
         sh '''
           kubectl apply -f monitoring/prometheus.yaml -f monitoring/kube-state-metrics.yaml
           kubectl -n monitoring get secret grafana-admin >/dev/null 2>&1 || \
-            kubectl -n monitoring create secret generic grafana-admin --from-literal=password="$(openssl rand -hex 12)"
+            openssl rand -hex 12 | tr -d '\n' | kubectl -n monitoring create secret generic grafana-admin --from-file=password=/dev/stdin
           kubectl apply -f monitoring/grafana.yaml
           for d in prometheus kube-state-metrics grafana; do kubectl -n monitoring rollout status deployment/$d --timeout=240s; done
           kubectl -n monitoring get pods,services

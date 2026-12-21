@@ -16,6 +16,12 @@ spec:
       labels: {app: catalog-service, tier: backend}
       annotations: {prometheus.io/scrape: "true", prometheus.io/port: "5001", prometheus.io/path: /metrics}
     spec:
+      initContainers:
+        # Start only once PostgreSQL accepts connections (avoids crash-restarts on a fresh deploy).
+        - name: wait-for-postgres
+          image: postgres:16-alpine
+          command: [sh, -c, "until pg_isready -h postgres -p 5432 -q; do echo waiting for postgres; sleep 2; done"]
+          resources: {requests: {cpu: 10m, memory: 16Mi}, limits: {cpu: 100m, memory: 64Mi}}
       containers:
         - name: catalog
           image: __REGISTRY__/ajrak-catalog:__TAG__
@@ -53,6 +59,12 @@ spec:
       labels: {app: orders-service, tier: backend}
       annotations: {prometheus.io/scrape: "true", prometheus.io/port: "5002", prometheus.io/path: /metrics}
     spec:
+      initContainers:
+        # Start only once PostgreSQL accepts connections (avoids crash-restarts on a fresh deploy).
+        - name: wait-for-postgres
+          image: postgres:16-alpine
+          command: [sh, -c, "until pg_isready -h postgres -p 5432 -q; do echo waiting for postgres; sleep 2; done"]
+          resources: {requests: {cpu: 10m, memory: 16Mi}, limits: {cpu: 100m, memory: 64Mi}}
       containers:
         - name: orders
           image: __REGISTRY__/ajrak-orders:__TAG__
