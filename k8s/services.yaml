@@ -35,6 +35,10 @@ spec:
             limits: {cpu: 300m, memory: 192Mi}
           readinessProbe: {httpGet: {path: /healthz, port: 5001}, periodSeconds: 5}
           livenessProbe: {httpGet: {path: /healthz, port: 5001}, periodSeconds: 10, initialDelaySeconds: 15}
+          lifecycle:
+            # Keep serving for 5 s after the pod is marked for deletion, while kube-proxy
+            # removes it from the Service, so no request lands on a closed socket.
+            preStop: {exec: {command: [sleep, "5"]}}
 ---
 apiVersion: v1
 kind: Service
@@ -79,6 +83,10 @@ spec:
             limits: {cpu: 300m, memory: 192Mi}
           readinessProbe: {httpGet: {path: /healthz, port: 5002}, periodSeconds: 5}
           livenessProbe: {httpGet: {path: /healthz, port: 5002}, periodSeconds: 10, initialDelaySeconds: 15}
+          lifecycle:
+            # Keep serving for 5 s after the pod is marked for deletion, while kube-proxy
+            # removes it from the Service, so no request lands on a closed socket.
+            preStop: {exec: {command: [sleep, "5"]}}
 ---
 apiVersion: v1
 kind: Service
@@ -117,6 +125,10 @@ spec:
             limits: {cpu: 300m, memory: 192Mi}
           readinessProbe: {httpGet: {path: /healthz, port: 8000}, periodSeconds: 3}
           livenessProbe: {httpGet: {path: /healthz, port: 8000}, periodSeconds: 10, initialDelaySeconds: 10}
+          lifecycle:
+            # Keep serving for 5 s after the pod is marked for deletion, while kube-proxy
+            # removes it from the Service, so no request lands on a closed socket.
+            preStop: {exec: {command: [sleep, "5"]}}
 ---
 apiVersion: v1
 kind: Service

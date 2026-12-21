@@ -6,6 +6,7 @@ pipeline {
   agent any
   triggers { githubPush() }
   options {
+    skipDefaultCheckout()   // Code Fetch does a clean checkout itself
     timestamps()
     buildDiscarder(logRotator(numToKeepStr: '15'))
     timeout(time: 3, unit: 'HOURS')
@@ -24,6 +25,7 @@ pipeline {
   stages {
     stage('Code Fetch') {
       steps {
+        cleanWs()   // no reports or screenshots left over from an earlier build
         checkout scm
         sh '''
           echo "Repository : $(git config --get remote.origin.url)"
@@ -62,7 +64,7 @@ pipeline {
           }
         }
       }
-      post { always { junit testResults: '*/reports/*-junit.xml', allowEmptyResults: false } }
+      post { always { junit testResults: 'catalog-service/reports/*.xml,orders-service/reports/*.xml,frontend/reports/*.xml', allowEmptyResults: false } }
     }
 
     stage('Docker Image') {
