@@ -27,6 +27,12 @@ def add(d, name):
     click(d, piece(d, name).find_element(By.CSS_SELECTOR, ".add"))
 
 
+def text_is(d, element_id, expected):
+    """Wait until an element shows the expected text (the bag drawer animates open)."""
+    wait(d, lambda d: d.find_element(By.ID, element_id).text == expected)
+    return True
+
+
 def piece(d, name):
     return d.find_element(By.XPATH, f"//li[contains(@class,'piece')][.//h3[normalize-space()='{name}']]")
 
@@ -48,11 +54,11 @@ def test_adding_to_bag_updates_count_and_total(driver, base_url):
     open_shop(driver, base_url)
     add(driver, "Classic ajrak shawl")
     add(driver, "Table runner")
-    assert driver.find_element(By.ID, "bag-count").text == "2"
+    assert text_is(driver, "bag-count", "2")
     driver.find_element(By.ID, "open-bag").click()
     wait(driver, EC.visibility_of_element_located((By.ID, "checkout")))
     assert len(driver.find_elements(By.CSS_SELECTOR, "#bag-lines .line")) == 2
-    assert driver.find_element(By.ID, "bag-total").text == "Rs 6,700"
+    assert text_is(driver, "bag-total", "Rs 6,700")
 
 
 def test_quantity_stepper_changes_total(driver, base_url):
@@ -61,7 +67,7 @@ def test_quantity_stepper_changes_total(driver, base_url):
     driver.find_element(By.ID, "open-bag").click()
     wait(driver, EC.visibility_of_element_located((By.ID, "checkout")))
     click(driver, driver.find_element(By.CSS_SELECTOR, "#bag-lines .qty button[data-d='1']"))
-    assert driver.find_element(By.ID, "bag-total").text == "Rs 3,000"
+    assert text_is(driver, "bag-total", "Rs 3,000")
 
 
 def test_checkout_places_order_and_reduces_stock(driver, base_url):
@@ -78,7 +84,7 @@ def test_checkout_places_order_and_reduces_stock(driver, base_url):
     assert "Rs 3,400" in driver.find_element(By.ID, "placed-text").text
     driver.find_element(By.ID, "close-bag").click()
     wait(driver, lambda d: stock_of(d, "Indigo dupatta") == before - 1)
-    assert driver.find_element(By.ID, "bag-count").text == "0"
+    assert text_is(driver, "bag-count", "0")
 
 
 def test_orders_page_finds_order_by_email(driver, base_url):
