@@ -6,7 +6,7 @@ metadata:
   namespace: ajrak
 spec:
   scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: catalog-service}
-  minReplicas: 1
+  minReplicas: 2   # two pods at all times: deleting one catalog pod caused 3 failed requests out of 150 with only one
   maxReplicas: 6
   metrics:
     - type: Resource
