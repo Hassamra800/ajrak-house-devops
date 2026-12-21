@@ -15,7 +15,7 @@ pipeline {
            description: 'How long the app and monitoring stay up for checking before the Cleanup stage removes them')
   }
   environment {
-    REGISTRY = 'hassamra800'   // DockerHub account the images are pushed to
+    REGISTRY = 'hassam800'   // DockerHub account the images are pushed to
     TAG = "build-${env.BUILD_NUMBER}"
     PIP_CACHE_DIR = "${env.WORKSPACE}/.pip-cache"
     COMPOSE_PROJECT_NAME = "ajrak-ci-${env.BUILD_NUMBER}"

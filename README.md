@@ -12,9 +12,9 @@ browser ──► frontend (8000) ──► catalog-service (5001) ──► Pos
 
 | Service | What it does | Image |
 |---|---|---|
-| `frontend` | Storefront UI; forwards `/api/*` to the other two | `hassamra800/ajrak-frontend` |
-| `catalog-service` | Products and stock; atomic stock reservation | `hassamra800/ajrak-catalog` |
-| `orders-service` | Places orders by reserving stock in the catalog, then stores them | `hassamra800/ajrak-orders` |
+| `frontend` | Storefront UI; forwards `/api/*` to the other two | `hassam800/ajrak-frontend` |
+| `catalog-service` | Products and stock; atomic stock reservation | `hassam800/ajrak-catalog` |
+| `orders-service` | Places orders by reserving stock in the catalog, then stores them | `hassam800/ajrak-orders` |
 
 Every service exposes `/healthz` and Prometheus metrics at `/metrics`.
 
